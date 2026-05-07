@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عروض 2M Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <style>
+        :root {
+            --main-orange: #f58220;
+            --dark-bg: #0a0a0a;
+            --card-bg: #161616;
+        }
+        body {
+            background-color: var(--dark-bg);
+            color: #ffffff;
+            font-family: 'Cairo', sans-serif;
+            margin: 0; padding: 0;
+            text-align: center;
+        }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+        .section-title {
+            color: var(--main-orange);
+            font-size: 2.5rem;
+            margin: 40px 0;
+            font-weight: 900;
+        }
+        /* رسالة "لا يوجد عروض" - بتنسيق شيك */
+        #no-offers {
+            display: none; /* مخفية وهتظهر بس لو الشيت فاضي */
+            padding: 80px 20px;
+            background: #111;
+            border-radius: 20px;
+            border: 2px dashed #333;
+            margin-top: 50px;
+        }
+        #no-offers h2 { color: #666; font-size: 1.8rem; margin: 0; }
+        
+        .offer-card { background: var(--card-bg); border-radius: 20px; margin-bottom: 35px; overflow: hidden; border: 1px solid #222; }
+        .offer-img { width: 100%; max-height: 500px; object-fit: contain; background: #000; }
+        .offer-content { padding: 30px; }
+        .whatsapp-btn { display: inline-block; background: var(--main-orange); color: #000; padding: 12px 30px; text-decoration: none; border-radius: 12px; font-weight: 900; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="section-title">عروض 2M Store الحصرية</h1>
+        <div id="offers-container"></div>
+        <div id="no-offers">
+            <h2>لا يوجد عروض حالياً</h2>
+            <p style="color: #444; margin-top: 10px;">انتظرونا قريباً مع أقوى المفاجآت</p>
+        </div>
+    </div>
+    <script>
+        const offersSheetURL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTu11RTQnfNSy8aIYZFn3rbxnGrFLNn015sCz5eHLLpiyGTeHQAYrI1AHwLyKzQ7FMteg_pT63GMf8F/pub?output=csv';
+        function loadOffers() {
+            Papa.parse(offersSheetURL, {
+                download: true,
+                header: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    const container = document.getElementById('offers-container');
+                    const noOffersMsg = document.getElementById('no-offers');
+                    container.innerHTML = '';
+                    const offers = results.data.filter(row => row.title && row.title.trim() !== "");
+                    if (offers.length === 0) {
+                        noOffersMsg.style.display = 'block';
+                    } else {
+                        noOffersMsg.style.display = 'none';
+                        offers.forEach(item => {
+                            container.innerHTML += `
+                                <div class="offer-card">
+                                    <img src="${item.image}" class="offer-img">
+                                    <div class="offer-content">
+                                        <h2>${item.title}</h2>
+                                        <p>${item.details}</p>
+                                        <a href="https://wa.me/201103661558?text=استفسار عن عرض: ${item.title}" class="whatsapp-btn">اطلب العرض الآن</a>
+                                    </div>
+                                </div>`;
+                        });
+                    }
+                }
+            });
+        }
+        window.onload = loadOffers;
+    </script>
+</body>
+</html>
